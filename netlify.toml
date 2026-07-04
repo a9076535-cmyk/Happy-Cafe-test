@@ -1,6 +1,6 @@
 [build]
   base = "."
-  command = "npm install -g pnpm && pnpm install --frozen-lockfile && pnpm --filter @workspace/happy-cafe run build:netlify"
+  command = "pnpm install --frozen-lockfile && pnpm --filter @workspace/happy-cafe run build:netlify"
   publish = "artifacts/happy-cafe/dist"
 
 [[redirects]]

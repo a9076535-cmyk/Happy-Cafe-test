@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Hero3D } from '@/components/Hero3D';
 import { motion } from 'framer-motion';
 import { 
@@ -7,35 +7,297 @@ import {
   AccordionItem,
   AccordionTrigger 
 } from '@/components/ui/accordion';
+import ProductModal, { type CoffeeItem } from '@/components/ProductModal';
 
-const imageModules = import.meta.glob('@/assets/images/*.png', { eager: true, as: 'url' });
+const imageModules = import.meta.glob('@/assets/images/*.png', { eager: true, query: '?url', import: 'default' });
 
 function getImageUrl(name: string) {
   const path = `/src/assets/images/${name}.png`;
-  return imageModules[path] || '';
+  return (imageModules[path] as string) || '';
 }
 
-const coffees = [
-  { name: 'Espresso', desc: 'A concentrated shot of pure energy.', price: '$3.00', img: 'espresso' },
-  { name: 'Americano', desc: 'Espresso diluted with hot water.', price: '$3.50', img: 'americano' },
-  { name: 'Cappuccino', desc: 'Equal parts espresso, steamed milk, and foam.', price: '$4.50', img: 'cappuccino' },
-  { name: 'Latte', desc: 'Espresso with lots of steamed milk and a light foam layer.', price: '$4.50', img: 'latte' },
-  { name: 'Macchiato', desc: 'Espresso "stained" with a dash of frothy milk.', price: '$3.75', img: 'macchiato' },
-  { name: 'Mocha', desc: 'Espresso with chocolate and steamed milk.', price: '$5.00', img: 'mocha' },
-  { name: 'Flat White', desc: 'Espresso with velvety microfoam.', price: '$4.25', img: 'flat-white' },
-  { name: 'Cold Brew', desc: 'Slow-steeped cold coffee.', price: '$4.50', img: 'cold-brew' },
-  { name: 'Iced Latte', desc: 'Chilled espresso and milk over ice.', price: '$4.75', img: 'iced-latte' },
-  { name: 'Affogato', desc: 'Vanilla ice cream drowned in hot espresso.', price: '$5.50', img: 'affogato' },
-  { name: 'Cortado', desc: 'Equal parts espresso and steamed milk.', price: '$4.00', img: 'espresso' },
-  { name: 'Lungo', desc: 'A long pull espresso.', price: '$3.50', img: 'americano' },
-  { name: 'Ristretto', desc: 'A short, concentrated espresso shot.', price: '$3.00', img: 'espresso' },
-  { name: 'Vienna Coffee', desc: 'Black coffee topped with whipped cream.', price: '$5.00', img: 'mocha' },
-  { name: 'Irish Coffee', desc: 'Hot coffee with Irish whiskey and cream.', price: '$7.00', img: 'cappuccino' },
-  { name: 'Vietnamese Coffee', desc: 'Dark roast with sweetened condensed milk.', price: '$5.50', img: 'iced-latte' },
-  { name: 'Dalgona Coffee', desc: 'Whipped coffee over milk and ice.', price: '$6.00', img: 'latte' },
-  { name: 'Bulletproof Coffee', desc: 'Blended with grass-fed butter and MCT oil.', price: '$6.00', img: 'flat-white' },
-  { name: 'Turkish Coffee', desc: 'Unfiltered, finely ground coffee.', price: '$4.50', img: 'espresso' },
-  { name: 'Nitro Cold Brew', desc: 'Cold brew infused with nitrogen gas.', price: '$5.50', img: 'cold-brew' }
+const coffees: CoffeeItem[] = [
+  {
+    name: 'Espresso',
+    desc: 'A concentrated shot of pure energy — the soul of every great coffee.',
+    price: '$3.00',
+    img: 'espresso',
+    origin: 'Italy',
+    calories: '5 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Dark Roast Beans', icon: 'coffee' },
+      { label: 'Filtered Water', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Americano',
+    desc: 'Espresso diluted with hot water for a long, smooth black coffee.',
+    price: '$3.50',
+    img: 'americano',
+    origin: 'USA',
+    calories: '10 kcal',
+    caffeine: '77 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Hot Water', icon: 'hot' },
+    ],
+  },
+  {
+    name: 'Cappuccino',
+    desc: 'Equal parts espresso, steamed milk, and thick velvety foam.',
+    price: '$4.50',
+    img: 'cappuccino',
+    origin: 'Italy',
+    calories: '80 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Steamed Whole Milk', icon: 'milk' },
+      { label: 'Thick Milk Foam', icon: 'milk' },
+      { label: 'Cocoa Powder (optional)', icon: 'sweet' },
+    ],
+  },
+  {
+    name: 'Latte',
+    desc: 'Espresso with lots of steamed milk and a light, silky foam layer.',
+    price: '$4.50',
+    img: 'latte',
+    origin: 'Italy',
+    calories: '120 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Steamed Whole Milk', icon: 'milk' },
+      { label: 'Light Milk Foam', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Macchiato',
+    desc: 'Espresso "stained" with just a dash of velvety milk foam.',
+    price: '$3.75',
+    img: 'macchiato',
+    origin: 'Italy',
+    calories: '15 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Milk Foam Dollop', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Mocha',
+    desc: 'Espresso meets rich chocolate in a perfectly balanced indulgence.',
+    price: '$5.00',
+    img: 'mocha',
+    origin: 'Yemen',
+    calories: '290 kcal',
+    caffeine: '95 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Dark Chocolate Syrup', icon: 'sweet' },
+      { label: 'Steamed Whole Milk', icon: 'milk' },
+      { label: 'Whipped Cream', icon: 'milk' },
+      { label: 'Cocoa Dusting', icon: 'sweet' },
+    ],
+  },
+  {
+    name: 'Flat White',
+    desc: 'Double ristretto espresso with velvety microfoam milk.',
+    price: '$4.25',
+    img: 'flat-white',
+    origin: 'Australia',
+    calories: '100 kcal',
+    caffeine: '130 mg',
+    ingredients: [
+      { label: 'Double Ristretto', icon: 'coffee' },
+      { label: 'Whole Milk Microfoam', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Cold Brew',
+    desc: 'Slow-steeped 18 hours in cold water for a silky, smooth cup.',
+    price: '$4.50',
+    img: 'cold-brew',
+    origin: 'USA',
+    calories: '20 kcal',
+    caffeine: '155 mg',
+    ingredients: [
+      { label: 'Coarse Ground Coffee', icon: 'coffee' },
+      { label: 'Cold Filtered Water', icon: 'cold' },
+      { label: 'Ice Cubes', icon: 'cold' },
+    ],
+  },
+  {
+    name: 'Iced Latte',
+    desc: 'Chilled espresso and cold milk poured over a glass of ice.',
+    price: '$4.75',
+    img: 'iced-latte',
+    origin: 'USA',
+    calories: '130 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Cold Whole Milk', icon: 'milk' },
+      { label: 'Ice Cubes', icon: 'cold' },
+      { label: 'Simple Syrup (optional)', icon: 'sweet' },
+    ],
+  },
+  {
+    name: 'Affogato',
+    desc: 'Creamy vanilla gelato drowned in a shot of hot espresso.',
+    price: '$5.50',
+    img: 'affogato',
+    origin: 'Italy',
+    calories: '200 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Vanilla Gelato', icon: 'sweet' },
+      { label: 'Hot Espresso Shot', icon: 'coffee' },
+    ],
+  },
+  {
+    name: 'Cortado',
+    desc: 'Equal parts espresso and warm steamed milk, perfectly balanced.',
+    price: '$4.00',
+    img: 'espresso',
+    origin: 'Spain',
+    calories: '45 kcal',
+    caffeine: '63 mg',
+    ingredients: [
+      { label: 'Espresso Shot', icon: 'coffee' },
+      { label: 'Warm Steamed Milk', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Lungo',
+    desc: 'A long-pull espresso made with twice the water for a milder taste.',
+    price: '$3.50',
+    img: 'americano',
+    origin: 'Italy',
+    calories: '8 kcal',
+    caffeine: '77 mg',
+    ingredients: [
+      { label: 'Finely Ground Coffee', icon: 'coffee' },
+      { label: 'Filtered Water (long pull)', icon: 'hot' },
+    ],
+  },
+  {
+    name: 'Ristretto',
+    desc: 'A short, ultra-concentrated espresso shot with intense sweetness.',
+    price: '$3.00',
+    img: 'espresso',
+    origin: 'Italy',
+    calories: '3 kcal',
+    caffeine: '50 mg',
+    ingredients: [
+      { label: 'Finely Ground Coffee', icon: 'coffee' },
+      { label: 'Filtered Water (short pull)', icon: 'hot' },
+    ],
+  },
+  {
+    name: 'Vienna Coffee',
+    desc: 'Rich black coffee crowned with a lavish dollop of whipped cream.',
+    price: '$5.00',
+    img: 'mocha',
+    origin: 'Austria',
+    calories: '210 kcal',
+    caffeine: '95 mg',
+    ingredients: [
+      { label: 'Black Drip Coffee', icon: 'coffee' },
+      { label: 'Whipped Heavy Cream', icon: 'milk' },
+      { label: 'Cocoa Powder', icon: 'sweet' },
+      { label: 'Vanilla Extract', icon: 'sweet' },
+    ],
+  },
+  {
+    name: 'Irish Coffee',
+    desc: 'Hot coffee, a measure of Irish whiskey, and a cloud of cream.',
+    price: '$7.00',
+    img: 'cappuccino',
+    origin: 'Ireland',
+    calories: '180 kcal',
+    caffeine: '77 mg',
+    ingredients: [
+      { label: 'Hot Brewed Coffee', icon: 'coffee' },
+      { label: 'Irish Whiskey', icon: 'sweet' },
+      { label: 'Brown Sugar', icon: 'sweet' },
+      { label: 'Lightly Whipped Cream', icon: 'milk' },
+    ],
+  },
+  {
+    name: 'Vietnamese Coffee',
+    desc: 'Bold dark roast drip coffee sweetened with condensed milk over ice.',
+    price: '$5.50',
+    img: 'iced-latte',
+    origin: 'Vietnam',
+    calories: '160 kcal',
+    caffeine: '100 mg',
+    ingredients: [
+      { label: 'Dark Robusta Drip Coffee', icon: 'coffee' },
+      { label: 'Sweetened Condensed Milk', icon: 'milk' },
+      { label: 'Ice Cubes', icon: 'cold' },
+    ],
+  },
+  {
+    name: 'Dalgona Coffee',
+    desc: 'Pillowy whipped coffee cloud floating on cold, creamy milk.',
+    price: '$6.00',
+    img: 'latte',
+    origin: 'South Korea',
+    calories: '130 kcal',
+    caffeine: '68 mg',
+    ingredients: [
+      { label: 'Instant Coffee', icon: 'coffee' },
+      { label: 'White Sugar', icon: 'sweet' },
+      { label: 'Hot Water', icon: 'hot' },
+      { label: 'Cold Whole Milk', icon: 'milk' },
+      { label: 'Ice Cubes', icon: 'cold' },
+    ],
+  },
+  {
+    name: 'Bulletproof Coffee',
+    desc: 'High-performance coffee blended with butter and MCT oil for lasting energy.',
+    price: '$6.00',
+    img: 'flat-white',
+    origin: 'USA',
+    calories: '230 kcal',
+    caffeine: '95 mg',
+    ingredients: [
+      { label: 'Brewed Coffee', icon: 'coffee' },
+      { label: 'Grass-Fed Unsalted Butter', icon: 'milk' },
+      { label: 'MCT Oil', icon: 'other' },
+    ],
+  },
+  {
+    name: 'Turkish Coffee',
+    desc: 'Unfiltered, finely ground coffee simmered to a deep, rich brew.',
+    price: '$4.50',
+    img: 'espresso',
+    origin: 'Turkey',
+    calories: '5 kcal',
+    caffeine: '50 mg',
+    ingredients: [
+      { label: 'Extra Finely Ground Coffee', icon: 'coffee' },
+      { label: 'Cold Water', icon: 'cold' },
+      { label: 'Sugar (optional)', icon: 'sweet' },
+      { label: 'Cardamom (optional)', icon: 'sweet' },
+    ],
+  },
+  {
+    name: 'Nitro Cold Brew',
+    desc: 'Velvety cold brew charged with nitrogen for a creamy, cascading pour.',
+    price: '$5.50',
+    img: 'cold-brew',
+    origin: 'USA',
+    calories: '30 kcal',
+    caffeine: '155 mg',
+    ingredients: [
+      { label: 'Cold Brew Concentrate', icon: 'coffee' },
+      { label: 'Nitrogen Gas', icon: 'cold' },
+      { label: 'Filtered Cold Water', icon: 'cold' },
+    ],
+  },
 ];
 
 const chefs = [
@@ -46,6 +308,8 @@ const chefs = [
 ];
 
 export default function Home() {
+  const [selected, setSelected] = useState<CoffeeItem | null>(null);
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -64,7 +328,7 @@ export default function Home() {
       <section id="menu" className="py-24 px-6 max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-serif font-bold text-accent mb-4">Our Classics</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">Every cup is a story waiting to be told.</p>
+          <p className="text-muted-foreground max-w-2xl mx-auto">Every cup is a story waiting to be told. Tap any drink to explore its ingredients.</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -75,7 +339,8 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ delay: (i % 4) * 0.1 }}
-              className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl transition-all"
+              onClick={() => setSelected(coffee)}
+              className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl hover:border-primary/30 transition-all cursor-pointer active:scale-[0.98]"
             >
               <div className="aspect-square bg-muted relative overflow-hidden">
                 {getImageUrl(coffee.img) ? (
@@ -85,6 +350,10 @@ export default function Home() {
                     <span className="font-serif text-2xl text-primary/40">{coffee.name[0]}</span>
                   </div>
                 )}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
+                <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-primary text-primary-foreground text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
+                  View Details
+                </div>
               </div>
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
@@ -204,6 +473,12 @@ export default function Home() {
           </motion.a>
         </div>
       </footer>
+
+      <ProductModal
+        coffee={selected}
+        imageUrl={selected ? getImageUrl(selected.img) : ''}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }
